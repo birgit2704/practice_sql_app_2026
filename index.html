@@ -1,0 +1,2503 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SQL Studio - E-Commerce SQL Practice</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- sql.js WebAssembly SQLite library from CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/sql-wasm.js"></script>
+    <style>
+      :root {
+        --bg-main: #f1f5f9;
+        --bg-header: #ffffff;
+        --bg-panel: #ffffff;
+        --bg-card: #ffffff;
+        --bg-card-subtle: #f8fafc;
+        --border-color: #e2e8f0;
+        --border-dark: #cbd5e1;
+        --text-primary: #0f172a;
+        --text-secondary: #475569;
+        --text-muted: #64748b;
+        --accent-blue: #2563eb;
+        --accent-blue-hover: #1d4ed8;
+        --accent-blue-light: #eff6ff;
+        --accent-blue-border: #dbeafe;
+        --accent-emerald: #10b981;
+        --accent-emerald-light: #ecfdf5;
+        --accent-emerald-border: #a7f3d0;
+        --accent-amber: #d97706;
+        --accent-amber-light: #fffbeb;
+        --accent-amber-border: #fde68a;
+        --accent-purple: #7e22ce;
+        --accent-purple-light: #faf5ff;
+        --accent-purple-border: #e9d5ff;
+        --editor-bg: #0f172a;
+        --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+        --font-mono: "Fira Code", monospace;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: var(--font-sans);
+        background-color: var(--bg-main);
+        color: var(--text-primary);
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* Header Bar */
+      .app-header {
+        background: var(--bg-header);
+        border-bottom: 1px solid var(--border-color);
+        padding: 0.75rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 50;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.03);
+      }
+
+      .logo-group {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .logo-icon {
+        width: 34px;
+        height: 34px;
+        background: #2563eb;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 800;
+        font-size: 0.85rem;
+        letter-spacing: -0.02em;
+        box-shadow: 0 2px 4px rgba(37, 99, 235, 0.25);
+      }
+
+      .app-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary);
+        letter-spacing: -0.02em;
+      }
+
+      .app-subtitle {
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: var(--text-muted);
+        display: none;
+      }
+
+      @media (min-width: 640px) {
+        .app-subtitle {
+          display: inline;
+        }
+      }
+
+      .header-stats {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.25rem 0.65rem;
+        border-radius: 9999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .badge-emerald {
+        background: #d1fae5;
+        color: #047857;
+        border: 1px solid #a7f3d0;
+      }
+      .badge-amber {
+        background: #fef3c7;
+        color: #b45309;
+        border: 1px solid #fde68a;
+      }
+      .badge-purple {
+        background: #f3e8ff;
+        color: #7e22ce;
+        border: 1px solid #e9d5ff;
+      }
+      .badge-blue {
+        background: #dbeafe;
+        color: #1e40af;
+        border: 1px solid #bfdbfe;
+      }
+
+      .progress-pill {
+        background: #f8fafc;
+        border: 1px solid var(--border-color);
+        border-radius: 9999px;
+        padding: 0.35rem 0.85rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+      }
+
+      .progress-bar-mini {
+        width: 70px;
+        height: 6px;
+        background: #e2e8f0;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+
+      .progress-fill-mini {
+        height: 100%;
+        background: #2563eb;
+        width: 0%;
+        transition: width 0.3s ease;
+      }
+
+      /* Main Split Container */
+      .app-layout {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        height: calc(100vh - 110px);
+        overflow: hidden;
+        background: var(--bg-main);
+      }
+
+      /* Mobile & Tablet Tab Bar */
+      .mobile-view-tabs {
+        display: flex;
+        background: #ffffff;
+        border-bottom: 1px solid var(--border-color);
+        padding: 0.4rem 0.75rem;
+        gap: 0.5rem;
+        z-index: 40;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+
+      @media (min-width: 1024px) {
+        .mobile-view-tabs {
+          display: none !important;
+        }
+      }
+
+      .mobile-tab-btn {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.55rem 0.75rem;
+        border-radius: 8px;
+        font-size: 0.825rem;
+        font-weight: 600;
+        color: var(--text-secondary);
+        background: #f8fafc;
+        border: 1px solid var(--border-color);
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .mobile-tab-btn:hover {
+        background: #f1f5f9;
+        color: var(--text-primary);
+      }
+
+      .mobile-tab-btn.active {
+        background: #eff6ff;
+        color: #2563eb;
+        border-color: #93c5fd;
+        font-weight: 700;
+        box-shadow: 0 1px 2px rgba(37, 99, 235, 0.1);
+      }
+
+      .mobile-action-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        width: 100%;
+        margin-top: 0.75rem;
+        padding: 0.55rem 1rem;
+        background: #eff6ff;
+        color: #2563eb;
+        border: 1px dashed #93c5fd;
+        border-radius: 8px;
+        font-size: 0.825rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .mobile-action-btn:hover {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      @media (min-width: 1024px) {
+        .mobile-action-btn {
+          display: none !important;
+        }
+      }
+
+      /* Left Panel: Challenge Info & Schema Explorer */
+      .left-panel {
+        width: 100%;
+        background: var(--bg-panel);
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        overflow-y: auto;
+      }
+
+      @media (max-width: 1023px) {
+        .left-panel.mobile-hidden {
+          display: none !important;
+        }
+        .right-panel.mobile-hidden {
+          display: none !important;
+        }
+        .left-panel,
+        .right-panel {
+          width: 100% !important;
+          max-width: none !important;
+          flex: 1;
+          height: 100%;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .app-layout {
+          flex-direction: row;
+          height: calc(100vh - 60px);
+        }
+
+        .left-panel {
+          display: flex !important;
+          width: 38%;
+          max-width: 520px;
+          min-width: 340px;
+        }
+      }
+
+      .panel-section {
+        padding: 1.25rem;
+        border-bottom: 1px solid var(--border-color);
+      }
+
+      /* Challenge Picker Bar */
+      .challenge-nav-bar {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.4rem;
+        margin-bottom: 0.75rem;
+      }
+
+      .challenge-nav-label {
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        text-transform: uppercase;
+      }
+
+      .challenge-selector {
+        display: flex;
+        gap: 0.35rem;
+        flex-wrap: wrap;
+      }
+
+      .challenge-dot {
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        background: #f8fafc;
+        border: 1px solid var(--border-color);
+        color: var(--text-secondary);
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .challenge-dot:hover {
+        background: #e2e8f0;
+        color: var(--text-primary);
+      }
+
+      .challenge-dot.active {
+        background: #2563eb;
+        color: white;
+        border-color: #2563eb;
+        box-shadow: 0 1px 4px rgba(37, 99, 235, 0.3);
+      }
+
+      .challenge-dot.solved {
+        border-color: #10b981;
+        color: #059669;
+        background: #ecfdf5;
+      }
+
+      .challenge-dot.solved.active {
+        background: #10b981;
+        color: white;
+        border-color: #10b981;
+      }
+
+      .challenge-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.3;
+        margin-top: 0.25rem;
+        color: var(--text-primary);
+      }
+
+      .question-card {
+        background: #f8fafc;
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 1rem;
+        margin-top: 1rem;
+      }
+
+      .question-label {
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #2563eb;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .question-text {
+        font-size: 0.9rem;
+        line-height: 1.55;
+        color: #334155;
+        font-weight: 400;
+      }
+
+      /* Collapsible Hint Card */
+      .hint-accordion {
+        margin-top: 0.85rem;
+        border: 1px solid var(--accent-blue-border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+
+      .hint-toggle-btn {
+        width: 100%;
+        padding: 0.65rem 0.85rem;
+        background: var(--accent-blue-light);
+        border: none;
+        color: #1e40af;
+        font-size: 0.8rem;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .hint-toggle-btn:hover {
+        background: #dbeafe;
+      }
+
+      .hint-content {
+        padding: 0.85rem;
+        background: var(--accent-blue-light);
+        border-top: 1px solid var(--accent-blue-border);
+        font-size: 0.825rem;
+        line-height: 1.5;
+        color: #1e3a8a;
+        display: none;
+      }
+
+      .hint-content.open {
+        display: block;
+      }
+
+      .hint-content code {
+        background: rgba(0, 0, 0, 0.4);
+        padding: 0.15rem 0.35rem;
+        border-radius: 4px;
+        font-family: var(--font-mono);
+        color: var(--accent-blue);
+        font-size: 0.8rem;
+      }
+
+      /* Schema Explorer Section */
+      .schema-explorer-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+      }
+
+      .section-heading {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #2563eb;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .table-cards-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+      }
+
+      .table-card {
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        overflow: hidden;
+        transition: border-color 0.15s ease;
+      }
+
+      .table-card:hover {
+        border-color: #cbd5e1;
+      }
+
+      .table-card-header {
+        padding: 0.55rem 0.85rem;
+        background: #f8fafc;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        user-select: none;
+      }
+
+      .table-card-header:hover {
+        background: #f1f5f9;
+      }
+
+      .table-name {
+        font-family: var(--font-mono);
+        font-weight: 700;
+        font-size: 0.825rem;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .table-columns-list {
+        padding: 0.55rem 0.85rem;
+        border-top: 1px solid var(--border-color);
+        border-left: 2px solid #cbd5e1;
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        background: #ffffff;
+        display: none;
+      }
+
+      .table-columns-list.open {
+        display: block;
+      }
+
+      .col-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.2rem 0;
+        border-bottom: 1px dashed #f1f5f9;
+      }
+
+      .col-item:last-child {
+        border-bottom: none;
+      }
+
+      .col-name {
+        color: #334155;
+        font-weight: 500;
+      }
+      .col-type {
+        color: #94a3b8;
+        font-size: 0.7rem;
+      }
+
+      .btn-preview-data {
+        font-size: 0.7rem;
+        background: var(--accent-blue-light);
+        color: #2563eb;
+        border: 1px solid var(--accent-blue-border);
+        padding: 0.2rem 0.5rem;
+        border-radius: 4px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .btn-preview-data:hover {
+        background: #2563eb;
+        color: #ffffff;
+      }
+
+      /* Panel Bottom Nav Controls */
+      .panel-footer {
+        padding: 0.85rem 1.25rem;
+        margin-top: auto;
+        border-top: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #ffffff;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-size: 0.825rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        border: none;
+        outline: none;
+      }
+
+      .btn-secondary {
+        background: #ffffff;
+        color: #334155;
+        border: 1px solid var(--border-dark);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+      }
+
+      .btn-secondary:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+      }
+
+      .btn-secondary:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: #2563eb;
+        color: white;
+        box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
+      }
+
+      .btn-primary:hover {
+        background: #4f46e5;
+        box-shadow: 0 0 12px rgba(99, 102, 241, 0.4);
+      }
+
+      .btn-emerald {
+        background: var(--accent-emerald);
+        color: white;
+      }
+
+      .btn-emerald:hover {
+        background: #059669;
+        box-shadow: 0 0 12px rgba(16, 185, 129, 0.4);
+      }
+
+      .btn-sm {
+        padding: 0.35rem 0.65rem;
+        font-size: 0.75rem;
+      }
+
+      /* Right Panel: Dark SQL Editor & Results */
+      .right-panel {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        background: var(--bg-main);
+        overflow-y: auto;
+        padding: 1rem;
+        gap: 1rem;
+      }
+
+      @media (min-width: 1024px) {
+        .right-panel {
+          width: 62%;
+        }
+      }
+
+      /* SQL Editor Wrapper */
+      .editor-container {
+        display: flex;
+        flex-direction: column;
+        background: var(--editor-bg);
+        border: 1px solid #1e293b;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      }
+
+      .editor-toolbar {
+        background: #090d16;
+        padding: 0.5rem 1rem;
+        border-bottom: 1px solid #1e293b;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+
+      .editor-title {
+        font-size: 0.725rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .toolbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+
+      .toolbar-actions .btn-secondary {
+        background: #1e293b;
+        color: #cbd5e1;
+        border-color: #334155;
+      }
+
+      .toolbar-actions .btn-secondary:hover {
+        background: #334155;
+        color: #ffffff;
+      }
+
+      .editor-wrapper {
+        position: relative;
+        display: flex;
+        min-height: 180px;
+        max-height: 280px;
+        background: #0f172a;
+      }
+
+      .line-numbers {
+        padding: 0.85rem 0.5rem 0.85rem 0.85rem;
+        font-family: var(--font-mono);
+        font-size: 0.85rem;
+        line-height: 1.5;
+        color: #475569;
+        text-align: right;
+        user-select: none;
+        border-right: 1px solid #1e293b;
+        background: #090d16;
+        min-width: 40px;
+      }
+
+      .sql-textarea {
+        width: 100%;
+        height: 100%;
+        min-height: 180px;
+        max-height: 280px;
+        background: transparent;
+        color: #f8fafc;
+        font-family: var(--font-mono);
+        font-size: 0.875rem;
+        line-height: 1.5;
+        padding: 0.85rem;
+        border: none;
+        outline: none;
+        resize: vertical;
+        tab-size: 2;
+        caret-color: #38bdf8;
+      }
+
+      .sql-textarea::selection {
+        background: rgba(37, 99, 235, 0.4);
+      }
+
+      .editor-footer {
+        padding: 0.65rem 1rem;
+        background: #090d16;
+        border-top: 1px solid #1e293b;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .shortcut-hint {
+        font-size: 0.75rem;
+        color: #64748b;
+      }
+
+      .shortcut-hint kbd {
+        background: #1e293b;
+        border: 1px solid #334155;
+        border-radius: 4px;
+        padding: 0.1rem 0.3rem;
+        font-family: var(--font-mono);
+        color: #cbd5e1;
+      }
+
+      /* Feedback Banner */
+      .feedback-banner {
+        padding: 0.85rem 1.25rem;
+        display: none;
+        align-items: flex-start;
+        gap: 0.75rem;
+        font-size: 0.875rem;
+        border-radius: 10px;
+        animation: fadeIn 0.2s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(-4px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .feedback-banner.success {
+        display: flex;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
+      }
+
+      .feedback-banner.error {
+        display: flex;
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #991b1b;
+      }
+
+      .feedback-icon {
+        font-size: 1.25rem;
+        line-height: 1;
+        flex-shrink: 0;
+      }
+
+      .feedback-title {
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+      }
+
+      .feedback-body {
+        font-size: 0.8rem;
+        opacity: 0.9;
+        line-height: 1.4;
+      }
+
+      /* Results Section */
+      .results-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        background: #ffffff;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        min-height: 220px;
+      }
+
+      .results-tab-bar {
+        background: #f8fafc;
+        padding: 0 1rem;
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .tab-btn {
+        padding: 0.65rem 0.85rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .tab-btn:hover {
+        color: var(--text-primary);
+      }
+
+      .tab-btn.active {
+        color: #2563eb;
+        border-bottom-color: #2563eb;
+      }
+
+      .results-meta {
+        margin-left: auto;
+        font-size: 0.725rem;
+        color: var(--text-muted);
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .tab-content {
+        flex: 1;
+        overflow: auto;
+        padding: 1rem;
+      }
+
+      /* Custom Table Styling */
+      .table-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        background: #ffffff;
+      }
+
+      .results-table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.825rem;
+      }
+
+      .results-table th {
+        background: #f8fafc;
+        color: #475569;
+        font-family: var(--font-mono);
+        font-weight: 600;
+        font-size: 0.775rem;
+        padding: 0.65rem 0.85rem;
+        border-bottom: 1px solid var(--border-color);
+        white-space: nowrap;
+        position: sticky;
+        top: 0;
+      }
+
+      .results-table td {
+        padding: 0.6rem 0.85rem;
+        border-bottom: 1px solid #f1f5f9;
+        color: #334155;
+        font-family: var(--font-mono);
+        white-space: nowrap;
+      }
+
+      .results-table tbody tr:hover {
+        background: #f8fafc;
+      }
+
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1rem;
+        text-align: center;
+        color: var(--text-muted);
+      }
+
+      .empty-state-icon {
+        font-size: 2rem;
+        margin-bottom: 0.5rem;
+        opacity: 0.5;
+      }
+
+      /* SQL Engine Loading Spinner */
+      .loading-overlay {
+        position: fixed;
+        inset: 0;
+        background: #ffffff;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        transition: opacity 0.3s ease;
+      }
+
+      .spinner {
+        width: 40px;
+        height: 40px;
+        border: 3px solid rgba(37, 99, 235, 0.15);
+        border-top-color: #2563eb;
+        border-radius: 50%;
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Engine Loading Screen -->
+    <div id="loadingOverlay" class="loading-overlay">
+      <div class="spinner"></div>
+      <div style="font-weight: 600; font-size: 1rem; color: #f8fafc">
+        Initializing In-Browser SQLite Engine...
+      </div>
+      <div style="font-size: 0.8rem; color: #94a3b8">
+        Loading sql.js WebAssembly runtime and sample data
+      </div>
+    </div>
+
+    <!-- App Header -->
+    <header class="app-header">
+      <div class="logo-group">
+        <div class="logo-icon">SQL</div>
+        <div>
+          <span class="app-title">SQL Studio</span>
+          <span class="app-subtitle">
+            &bull; E-Commerce Analytics Playground</span
+          >
+        </div>
+      </div>
+      <div class="header-stats">
+        <div class="progress-pill">
+          <span
+            >Solved:
+            <strong id="solvedCount" style="color: var(--accent-emerald)"
+              >0</strong
+            >
+            / 36</span
+          >
+          <div class="progress-bar-mini">
+            <div id="progressBarFill" class="progress-fill-mini"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile & Tablet View Selector -->
+    <div class="mobile-view-tabs" id="mobileViewTabs">
+      <button
+        id="mobileTabLeft"
+        class="mobile-tab-btn active"
+        onclick="switchMobileTab('left')"
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path
+            d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+          />
+          <polyline points="14 2 14 8 20 8" />
+        </svg>
+        <span>1. Question & Schema</span>
+      </button>
+      <button
+        id="mobileTabRight"
+        class="mobile-tab-btn"
+        onclick="switchMobileTab('right')"
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <polyline points="16 18 22 12 16 6" />
+          <polyline points="8 6 2 12 8 18" />
+        </svg>
+        <span>2. SQL Editor & Results</span>
+      </button>
+    </div>
+
+    <!-- Main Application Split Layout -->
+    <main class="app-layout">
+      <!-- Left Panel: Challenge Details & Schema Explorer -->
+      <section class="left-panel">
+        <div class="panel-section">
+          <!-- Challenge Navigation -->
+          <div class="challenge-nav-bar">
+            <div class="challenge-nav-label">CHALLENGES</div>
+            <div class="challenge-selector" id="challengeDots">
+              <!-- Dots generated by JS -->
+            </div>
+          </div>
+
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              margin-top: 0.5rem;
+            "
+          >
+            <span id="challengeLevelBadge" class="badge badge-emerald"
+              >Beginner</span
+            >
+            <span
+              style="font-size: 0.75rem; color: var(--text-muted)"
+              id="challengeProgressText"
+              >Challenge 1 of 6</span
+            >
+          </div>
+
+          <h2 class="challenge-title" id="challengeTitle">US Customers List</h2>
+
+          <!-- Business Question -->
+          <div class="question-card">
+            <div class="question-label">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="16" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12.01" y2="8" />
+              </svg>
+              Business Requirement
+            </div>
+            <p class="question-text" id="challengeQuestion">
+              Find all customers who live in the 'USA', sorted alphabetically by
+              their name in ascending order.
+            </p>
+            <button
+              class="mobile-action-btn"
+              onclick="switchMobileTab('right')"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+              Open SQL Editor & Results ➔
+            </button>
+          </div>
+
+          <!-- Hint Section -->
+          <div class="hint-accordion">
+            <button
+              class="hint-toggle-btn"
+              id="hintToggleBtn"
+              onclick="toggleHint()"
+            >
+              <span>💡 Need a hint?</span>
+              <span id="hintArrow">▼</span>
+            </button>
+            <div class="hint-content" id="hintContent">
+              <!-- Hint populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Database Schema & Table Explorer -->
+        <div class="panel-section" style="flex: 1">
+          <div class="schema-explorer-header">
+            <div class="section-heading">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+                />
+              </svg>
+              Database Schema (3 Tables)
+            </div>
+            <button
+              class="btn btn-secondary btn-sm"
+              onclick="resetDatabaseUI()"
+            >
+              Reset DB
+            </button>
+          </div>
+
+          <div class="table-cards-grid">
+            <!-- Customers Table Card -->
+            <div class="table-card">
+              <div
+                class="table-card-header"
+                onclick="toggleTableColumns('col-customers')"
+              >
+                <span class="table-name">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <line x1="3" y1="9" x2="21" y2="9" />
+                    <line x1="9" y1="21" x2="9" y2="9" />
+                  </svg>
+                  customers
+                </span>
+                <button
+                  class="btn-preview-data"
+                  onclick="
+                    event.stopPropagation();
+                    previewTableData('customers');
+                  "
+                >
+                  Preview (22)
+                </button>
+              </div>
+              <div class="table-columns-list" id="col-customers">
+                <div class="col-item">
+                  <span class="col-name">customer_id</span
+                  ><span class="col-type">INTEGER (PK)</span>
+                </div>
+                <div class="col-item">
+                  <span class="col-name">name</span
+                  ><span class="col-type">TEXT</span>
+                </div>
+                <div class="col-item">
+                  <span class="col-name">country</span
+                  ><span class="col-type">TEXT</span>
+                </div>
+                <div class="col-item">
+                  <span class="col-name">signup_date</span
+                  ><span class="col-type">TEXT (YYYY-MM-DD)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Products Table Card -->
+            <div class="table-card">
+              <div
+                class="table-card-header"
+                onclick="toggleTableColumns('col-products')"
+              >
+                <span class="table-name">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <line x1="3" y1="9" x2="21" y2="9" />
+                    <line x1="9" y1="21" x2="9" y2="9" />
+                  </svg>
+                  products
+                </span>
+                <button
+                  class="btn-preview-data"
+                  onclick="
+                    event.stopPropagation();
+                    previewTableData('products');
+                  "
+                >
+                  Preview (21)
+                </button>
+              </div>
+              <div class="table-columns-list" id="col-products">
+                <div class="col-item">
+                  <span class="col-name">product_id</span
+                  ><span class="col-type">INTEGER (PK)</span>
+                </div>
+                <div class="col-item">
+                  <span class="col-name">name</span
+                  ><span class="col-type">TEXT</span>
+                </div>
+                <div class="col-item">
+                  <span class="col-name">category</span
+                  ><span class="col-type">TEXT</span>
+                </div>
+                <div class="col-item">
+                  <span class="col-name">price</span
+                  ><span class="col-type">REAL</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Orders Table Card -->
+            <div class="table-card">
+              <div
+                class="table-card-header"
+                onclick="toggleTableColumns('col-orders')"
+              >
+                <span class="table-name">
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                    <line x1="3" y1="9" x2="21" y2="9" />
+                    <line x1="9" y1="21" x2="9" y2="9" />
+                  </svg>
+                  orders
+                </span>
+                <button
+                  class="btn-preview-data"
+                  onclick="
+                    event.stopPropagation();
+                    previewTableData('orders');
+                  "
+                >
+                  Preview (30)
+                </button>
+              </div>
+              <div class="table-columns-list" id="col-orders">
+                <div class="col-item">
+                  <span class="col-name">order_id</span
+                  ><span class="col-type">INTEGER (PK)</span>
+                </div>
+                <div class="col-item">
+                  <span class="col-name">customer_id</span
+                  ><span class="col-type">INTEGER (FK)</span>
+                </div>
+                <div class="col-item">
+                  <span class="col-name">product_id</span
+                  ><span class="col-type">INTEGER (FK)</span>
+                </div>
+                <div class="col-item">
+                  <span class="col-name">quantity</span
+                  ><span class="col-type">INTEGER</span>
+                </div>
+                <div class="col-item">
+                  <span class="col-name">order_date</span
+                  ><span class="col-type">TEXT (YYYY-MM-DD)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Navigation Controls -->
+        <div class="panel-footer">
+          <button
+            class="btn btn-secondary"
+            id="btnPrev"
+            onclick="navigateChallenge(-1)"
+          >
+            ← Previous
+          </button>
+          <button
+            class="btn btn-secondary"
+            onclick="loadSolutionQuery()"
+            title="Load sample solution query into editor"
+          >
+            💡 Solution
+          </button>
+          <button
+            class="btn btn-primary"
+            id="btnNext"
+            onclick="navigateChallenge(1)"
+          >
+            Next →
+          </button>
+        </div>
+      </section>
+
+      <!-- Right Panel: Dark SQL Editor & Query Results -->
+      <section class="right-panel">
+        <div class="editor-container">
+          <div class="editor-toolbar">
+            <div class="editor-title">
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+              SQL Query Editor
+            </div>
+            <div class="toolbar-actions">
+              <button
+                class="btn btn-secondary btn-sm"
+                onclick="formatSQL()"
+                title="Capitalize SQL keywords"
+              >
+                Format
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="clearEditor()">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <div class="editor-wrapper">
+            <div class="line-numbers" id="lineNumbers">
+              1<br />2<br />3<br />4
+            </div>
+            <textarea
+              class="sql-textarea"
+              id="sqlEditor"
+              spellcheck="false"
+              placeholder="Write your SQL query here..."
+            ></textarea>
+          </div>
+
+          <div class="editor-footer">
+            <div class="shortcut-hint">
+              Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run query
+            </div>
+            <button
+              class="btn btn-emerald"
+              id="btnRunQuery"
+              onclick="runUserQuery()"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+              >
+                <polygon points="5 3 19 12 5 21 5 3" />
+              </svg>
+              Run Query
+            </button>
+          </div>
+        </div>
+
+        <!-- Execution Feedback Banner -->
+        <div class="feedback-banner" id="feedbackBanner">
+          <div class="feedback-icon" id="feedbackIcon">✅</div>
+          <div>
+            <div class="feedback-title" id="feedbackTitle">
+              Query Executed Successfully!
+            </div>
+            <div class="feedback-body" id="feedbackBody">
+              Your query returned the correct result matching all business
+              requirements.
+            </div>
+          </div>
+        </div>
+
+        <!-- Query Results Section -->
+        <div class="results-container">
+          <div class="results-tab-bar">
+            <button
+              class="tab-btn active"
+              id="tabBtnUser"
+              onclick="switchResultTab('user')"
+            >
+              Your Result
+            </button>
+            <button
+              class="tab-btn"
+              id="tabBtnExpected"
+              onclick="switchResultTab('expected')"
+            >
+              Expected Result
+            </button>
+            <button
+              class="tab-btn"
+              id="tabBtnPreview"
+              onclick="switchResultTab('preview')"
+            >
+              Table Preview
+            </button>
+            <div class="results-meta">
+              <span id="resultRowCount">0 rows</span>
+              <span id="resultExecTime"></span>
+            </div>
+          </div>
+
+          <div class="tab-content" id="tabContent">
+            <div class="empty-state" id="emptyState">
+              <div class="empty-state-icon">⚡</div>
+              <div>Run a query to view results</div>
+            </div>
+            <div class="table-wrapper" id="tableWrapper" style="display: none">
+              <table class="results-table" id="resultsTable">
+                <thead id="resultsTableHead"></thead>
+                <tbody id="resultsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+      // Database instance
+      let db = null;
+      let SQL = null;
+
+      // Current app state
+      let currentChallengeIndex = 0;
+      let activeResultTab = "user"; // 'user', 'expected', 'preview'
+      let lastUserResult = null;
+      let lastExpectedResult = null;
+      let lastPreviewResult = null;
+      let completedChallenges = new Set();
+
+      // Load completed challenges from localStorage
+      try {
+        const saved = localStorage.getItem("sql_app_completed");
+        if (saved) {
+          JSON.parse(saved).forEach((id) => completedChallenges.add(id));
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      // Challenge Datasets & Business Logic
+      const challenges = [
+        // --- BEGINNER CATEGORY (12 Questions) ---
+        {
+          id: 1,
+          title: "US Customers List",
+          level: "Beginner",
+          levelClass: "badge-emerald",
+          question:
+            "Find all customers who live in the 'USA', sorted alphabetically by their name in ascending order.",
+          hint: "Filter rows using `WHERE country = 'USA'` and order them using `ORDER BY name ASC`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT * FROM customers WHERE country = 'USA' ORDER BY name ASC",
+        },
+        {
+          id: 2,
+          title: "High-Price Products",
+          level: "Beginner",
+          levelClass: "badge-emerald",
+          question:
+            "Retrieve the name, category, and price of all products that cost more than $100.00, ordered by price from highest to lowest.",
+          hint: "Select columns `name`, `category`, and `price`. Filter using `WHERE price > 100` and order using `ORDER BY price DESC`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT name, category, price FROM products WHERE price > 100 ORDER BY price DESC",
+        },
+        {
+          id: 3,
+          title: "Canadian & UK Customers",
+          level: "Beginner",
+          levelClass: "badge-emerald",
+          question:
+            "Find the name and country of all customers from 'Canada' or 'UK', ordered by country and then name.",
+          hint: "Filter using `WHERE country IN ('Canada', 'UK')` and sort with `ORDER BY country ASC, name ASC`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT name, country FROM customers WHERE country IN ('Canada', 'UK') ORDER BY country ASC, name ASC",
+        },
+        {
+          id: 4,
+          title: "Product Categories",
+          level: "Beginner",
+          levelClass: "badge-emerald",
+          question:
+            "Select all unique (distinct) product categories available in the products table, ordered alphabetically.",
+          hint: "Use `SELECT DISTINCT category` and sort with `ORDER BY category ASC`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT DISTINCT category FROM products ORDER BY category ASC",
+        },
+        {
+          id: 5,
+          title: "Affordable Accessories",
+          level: "Beginner",
+          levelClass: "badge-emerald",
+          question:
+            "List the name and price of all products in the 'Accessories' category with a price of $35.00 or less, sorted by price ascending.",
+          hint: "Filter using `WHERE category = 'Accessories' AND price <= 35` and sort with `ORDER BY price ASC`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT name, price FROM products WHERE category = 'Accessories' AND price <= 35 ORDER BY price ASC",
+        },
+        {
+          id: 6,
+          title: "Recent Customers (2024)",
+          level: "Beginner",
+          levelClass: "badge-emerald",
+          question:
+            "Find all customers who signed up in the year 2024 (signup_date on or after '2024-01-01'). Return customer_id, name, and signup_date.",
+          hint: "Filter using `WHERE signup_date >= '2024-01-01'` and sort by `signup_date ASC`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT customer_id, name, signup_date FROM customers WHERE signup_date >= '2024-01-01' ORDER BY signup_date ASC",
+        },
+        {
+          id: 7,
+          title: "Count Electronics Items",
+          level: "Beginner",
+          levelClass: "badge-emerald",
+          question:
+            "Count the total number of products in the 'Electronics' category and alias the result column as 'electronics_count'.",
+          hint: "Use `SELECT COUNT(*) AS electronics_count FROM products WHERE category = 'Electronics'`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT COUNT(*) AS electronics_count FROM products WHERE category = 'Electronics'",
+        },
+        {
+          id: 8,
+          title: "Orders with High Quantity",
+          level: "Beginner",
+          levelClass: "badge-emerald",
+          question:
+            "Retrieve all orders where the quantity purchased is 2 or more. Return order_id, customer_id, product_id, and quantity, ordered by quantity descending.",
+          hint: "Filter with `WHERE quantity >= 2` and sort with `ORDER BY quantity DESC, order_id ASC`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT order_id, customer_id, product_id, quantity FROM orders WHERE quantity >= 2 ORDER BY quantity DESC, order_id ASC",
+        },
+        {
+          id: 9,
+          title: "Cheapest Home Item",
+          level: "Beginner",
+          levelClass: "badge-emerald",
+          question:
+            "Find the name and price of the lowest priced product in the 'Home & Kitchen' category.",
+          hint: "Filter by `category = 'Home & Kitchen'`, order by `price ASC` and use `LIMIT 1`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT name, price FROM products WHERE category = 'Home & Kitchen' ORDER BY price ASC LIMIT 1",
+        },
+        {
+          id: 10,
+          title: "Customers Outside USA",
+          level: "Beginner",
+          levelClass: "badge-emerald",
+          question:
+            "List the customer name and country for all customers who do NOT reside in the 'USA', sorted alphabetically by name.",
+          hint: "Filter using `WHERE country != 'USA'` and sort with `ORDER BY name ASC`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT name, country FROM customers WHERE country != 'USA' ORDER BY name ASC",
+        },
+        {
+          id: 11,
+          title: "Average Product Price",
+          level: "Beginner",
+          levelClass: "badge-emerald",
+          question:
+            "Calculate the average price of all products. Round the result to 2 decimal places and alias the column as 'avg_price'.",
+          hint: "Use `SELECT ROUND(AVG(price), 2) AS avg_price FROM products`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT ROUND(AVG(price), 2) AS avg_price FROM products",
+        },
+        {
+          id: 12,
+          title: "February 2024 Orders",
+          level: "Beginner",
+          levelClass: "badge-emerald",
+          question:
+            "Find all orders placed in February 2024 (order_date between '2024-02-01' and '2024-02-29'). Return order_id, product_id, and order_date.",
+          hint: "Use `WHERE order_date BETWEEN '2024-02-01' AND '2024-02-29'` and sort by `order_date ASC`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT order_id, product_id, order_date FROM orders WHERE order_date BETWEEN '2024-02-01' AND '2024-02-29' ORDER BY order_date ASC",
+        },
+
+        // --- INTERMEDIATE CATEGORY (12 Questions) ---
+        {
+          id: 13,
+          title: "Category Sales Quantity",
+          level: "Intermediate",
+          levelClass: "badge-amber",
+          question:
+            "Calculate the total quantity of items sold for each product category. Return category name and 'total_quantity', ordered by 'total_quantity' from highest to lowest.",
+          hint: "JOIN `products` and `orders` on `product_id`. Group by `p.category` and aggregate with `SUM(o.quantity) AS total_quantity`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT p.category, SUM(o.quantity) AS total_quantity FROM products p JOIN orders o ON p.product_id = o.product_id GROUP BY p.category ORDER BY total_quantity DESC",
+        },
+        {
+          id: 14,
+          title: "Top Customer Spend",
+          level: "Intermediate",
+          levelClass: "badge-amber",
+          question:
+            "Calculate the total revenue (price * quantity) generated by each customer across all orders. Return customer 'name' and 'total_spent' (rounded to 2 decimal places), sorted by 'total_spent' descending.",
+          hint: "JOIN `customers`, `orders`, and `products`. Calculate `ROUND(SUM(p.price * o.quantity), 2) AS total_spent` and group by `c.customer_id, c.name`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT c.name, ROUND(SUM(p.price * o.quantity), 2) AS total_spent FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN products p ON o.product_id = p.product_id GROUP BY c.customer_id, c.name ORDER BY total_spent DESC",
+        },
+        {
+          id: 15,
+          title: "Customer Order Count",
+          level: "Intermediate",
+          levelClass: "badge-amber",
+          question:
+            "Count the number of orders placed by each customer. Return customer 'name' and 'order_count', ordered by 'order_count' descending, then by customer 'name' ascending.",
+          hint: "JOIN `customers` and `orders`. Group by customer and use `COUNT(o.order_id) AS order_count`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT c.name, COUNT(o.order_id) AS order_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name ORDER BY order_count DESC, c.name ASC",
+        },
+        {
+          id: 16,
+          title: "High-Value Line Items",
+          level: "Intermediate",
+          levelClass: "badge-amber",
+          question:
+            "Find all orders where the total line item value (price * quantity) exceeds $300.00. Return order_id, product name, quantity, and 'line_total' (rounded to 2 decimals), sorted by 'line_total' descending.",
+          hint: "Join `orders` and `products`. Filter with `WHERE (p.price * o.quantity) > 300`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT o.order_id, p.name, o.quantity, ROUND(p.price * o.quantity, 2) AS line_total FROM orders o JOIN products p ON o.product_id = p.product_id WHERE (p.price * o.quantity) > 300 ORDER BY line_total DESC",
+        },
+        {
+          id: 17,
+          title: "Frequent Buyers",
+          level: "Intermediate",
+          levelClass: "badge-amber",
+          question:
+            "Find all customers who have placed 2 or more orders. Return customer 'name' and 'total_orders', ordered by 'total_orders' descending.",
+          hint: "Group by customer and filter aggregated groups using `HAVING COUNT(o.order_id) >= 2`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT c.name, COUNT(o.order_id) AS total_orders FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name HAVING COUNT(o.order_id) >= 2 ORDER BY total_orders DESC",
+        },
+        {
+          id: 18,
+          title: "Revenue by Country",
+          level: "Intermediate",
+          levelClass: "badge-amber",
+          question:
+            "Calculate total sales revenue grouped by customer country. Return 'country' and 'total_revenue' (rounded to 2 decimals), ordered by 'total_revenue' descending.",
+          hint: "Join `customers`, `orders`, and `products`. Group by `c.country` and calculate `ROUND(SUM(p.price * o.quantity), 2)`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT c.country, ROUND(SUM(p.price * o.quantity), 2) AS total_revenue FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN products p ON o.product_id = p.product_id GROUP BY c.country ORDER BY total_revenue DESC",
+        },
+        {
+          id: 19,
+          title: "Unordered Products",
+          level: "Intermediate",
+          levelClass: "badge-amber",
+          question:
+            "Find all products that have never been ordered. Return product 'name', 'category', and 'price', ordered alphabetically by product name.",
+          hint: "Use `LEFT JOIN orders` and filter where `order_id IS NULL`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT p.name, p.category, p.price FROM products p LEFT JOIN orders o ON p.product_id = o.product_id WHERE o.order_id IS NULL ORDER BY p.name ASC",
+        },
+        {
+          id: 20,
+          title: "Average Order Value",
+          level: "Intermediate",
+          levelClass: "badge-amber",
+          question:
+            "Calculate the average order item spend (`price * quantity`) for customers in each country. Return 'country' and 'avg_order_value' (rounded to 2 decimals), ordered by 'avg_order_value' descending.",
+          hint: "Group by `c.country` and aggregate using `ROUND(AVG(p.price * o.quantity), 2)`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT c.country, ROUND(AVG(p.price * o.quantity), 2) AS avg_order_value FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN products p ON o.product_id = p.product_id GROUP BY c.country ORDER BY avg_order_value DESC",
+        },
+        {
+          id: 21,
+          title: "Furniture Orders Log",
+          level: "Intermediate",
+          levelClass: "badge-amber",
+          question:
+            "List all orders containing products from the 'Furniture' category. Return customer 'customer_name', product 'product_name', quantity, and 'order_date', ordered by 'order_date' ascending.",
+          hint: "JOIN `customers`, `orders`, and `products`. Filter with `WHERE p.category = 'Furniture'`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT c.name AS customer_name, p.name AS product_name, o.quantity, o.order_date FROM orders o JOIN customers c ON o.customer_id = c.customer_id JOIN products p ON o.product_id = p.product_id WHERE p.category = 'Furniture' ORDER BY o.order_date ASC",
+        },
+        {
+          id: 22,
+          title: "Above Avg Price Items",
+          level: "Intermediate",
+          levelClass: "badge-amber",
+          question:
+            "Find all products whose price is strictly greater than the overall average price of all products. Return product 'name', 'category', and 'price', ordered by price descending.",
+          hint: "Use a subquery `WHERE price > (SELECT AVG(price) FROM products)`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT name, category, price FROM products WHERE price > (SELECT AVG(price) FROM products) ORDER BY price DESC",
+        },
+        {
+          id: 23,
+          title: "Top 5 Best Sellers",
+          level: "Intermediate",
+          levelClass: "badge-amber",
+          question:
+            "List product 'name' and total units sold ('total_sold') for the top 5 most purchased products overall.",
+          hint: "Group by product, calculate `SUM(o.quantity) AS total_sold`, order by `total_sold DESC` and `LIMIT 5`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT p.name, SUM(o.quantity) AS total_sold FROM products p JOIN orders o ON p.product_id = o.product_id GROUP BY p.product_id, p.name ORDER BY total_sold DESC LIMIT 5",
+        },
+        {
+          id: 24,
+          title: "Monthly Order Trends",
+          level: "Intermediate",
+          levelClass: "badge-amber",
+          question:
+            "Group orders by year-month (using `SUBSTR(order_date, 1, 7)`) and count the number of orders in each month as 'order_count'. Order chronologically by month.",
+          hint: "Select `SUBSTR(order_date, 1, 7) AS month, COUNT(*) AS order_count`, group by `month`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT SUBSTR(order_date, 1, 7) AS month, COUNT(*) AS order_count FROM orders GROUP BY month ORDER BY month ASC",
+        },
+
+        // --- ADVANCED CATEGORY (12 Questions) ---
+        {
+          id: 25,
+          title: "Electronics Buyers",
+          level: "Advanced",
+          levelClass: "badge-purple",
+          question:
+            "Find the distinct customer names and countries for all customers who have ordered at least one item from the 'Electronics' category. Order the results alphabetically by customer name.",
+          hint: "Use `SELECT DISTINCT c.name, c.country` and join `customers`, `orders`, and `products`. Filter with `WHERE p.category = 'Electronics'`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT DISTINCT c.name, c.country FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN products p ON o.product_id = p.product_id WHERE p.category = 'Electronics' ORDER BY c.name ASC",
+        },
+        {
+          id: 26,
+          title: "Above Average Spenders",
+          level: "Advanced",
+          levelClass: "badge-purple",
+          question:
+            "Identify customers whose total spending is greater than the average customer total spend across all ordering customers. Return 'name' and 'total_spent' (rounded to 2 decimal places), ordered by 'total_spent' descending.",
+          hint: "Use a `HAVING` clause comparing `SUM(p.price * o.quantity)` with a subquery calculating average customer spending.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT c.name, ROUND(SUM(p.price * o.quantity), 2) AS total_spent FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN products p ON o.product_id = p.product_id GROUP BY c.customer_id, c.name HAVING SUM(p.price * o.quantity) > (SELECT AVG(cust_total) FROM (SELECT SUM(p2.price * o2.quantity) AS cust_total FROM orders o2 JOIN products p2 ON o2.product_id = p2.product_id GROUP BY o2.customer_id)) ORDER BY total_spent DESC",
+        },
+        {
+          id: 27,
+          title: "Cross-Category Buyers",
+          level: "Advanced",
+          levelClass: "badge-purple",
+          question:
+            "Find customer names who have purchased products in BOTH the 'Electronics' AND 'Accessories' categories. Return unique customer names ordered alphabetically.",
+          hint: "Use `INTERSECT` between two SELECT queries filtering by category.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT DISTINCT c.name FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN products p ON o.product_id = p.product_id WHERE p.category = 'Electronics' INTERSECT SELECT DISTINCT c.name FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN products p ON o.product_id = p.product_id WHERE p.category = 'Accessories' ORDER BY name ASC",
+        },
+        {
+          id: 28,
+          title: "Customer Spending Rank",
+          level: "Advanced",
+          levelClass: "badge-purple",
+          question:
+            "Rank all ordering customers by their total spending using `DENSE_RANK()`. Return 'rank', customer 'name', and 'total_spent' (rounded to 2 decimals), ordered by rank.",
+          hint: "Use `DENSE_RANK() OVER (ORDER BY SUM(p.price * o.quantity) DESC) AS rank`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT DENSE_RANK() OVER (ORDER BY SUM(p.price * o.quantity) DESC) AS rank, c.name, ROUND(SUM(p.price * o.quantity), 2) AS total_spent FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN products p ON o.product_id = p.product_id GROUP BY c.customer_id, c.name ORDER BY rank ASC",
+        },
+        {
+          id: 29,
+          title: "Top Spender per Country",
+          level: "Advanced",
+          levelClass: "badge-purple",
+          question:
+            "Find the single top spending customer for each country. Return 'country', customer 'name', and 'total_spent' (rounded to 2 decimals), sorted by country.",
+          hint: "Use a CTE or subquery with `ROW_NUMBER() OVER (PARTITION BY c.country ORDER BY SUM(p.price * o.quantity) DESC)`.",
+          defaultQuery: "",
+          expectedQuery:
+            "WITH CustomerSpend AS (SELECT c.country, c.name, ROUND(SUM(p.price * o.quantity), 2) AS total_spent, ROW_NUMBER() OVER (PARTITION BY c.country ORDER BY SUM(p.price * o.quantity) DESC) AS rnk FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN products p ON o.product_id = p.product_id GROUP BY c.customer_id, c.country, c.name) SELECT country, name, total_spent FROM CustomerSpend WHERE rnk = 1 ORDER BY country ASC",
+        },
+        {
+          id: 30,
+          title: "Category Revenue Share",
+          level: "Advanced",
+          levelClass: "badge-purple",
+          question:
+            "Calculate each category's total revenue and its percentage share of total company revenue. Return 'category', 'category_revenue' (rounded to 2 decimals), and 'revenue_pct' (rounded to 2 decimals), ordered by revenue descending.",
+          hint: "Divide group revenue by total revenue subquery: `ROUND(SUM(p.price * o.quantity) * 100.0 / (SELECT SUM(p2.price * o2.quantity) FROM orders o2 JOIN products p2 ON o2.product_id = p2.product_id), 2)`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT p.category, ROUND(SUM(p.price * o.quantity), 2) AS category_revenue, ROUND(SUM(p.price * o.quantity) * 100.0 / (SELECT SUM(p2.price * o2.quantity) FROM orders o2 JOIN products p2 ON o2.product_id = p2.product_id), 2) AS revenue_pct FROM products p JOIN orders o ON p.product_id = o.product_id GROUP BY p.category ORDER BY category_revenue DESC",
+        },
+        {
+          id: 31,
+          title: "Inactive Customers",
+          level: "Advanced",
+          levelClass: "badge-purple",
+          question:
+            "Identify all customers who have signed up but NEVER placed an order. Return customer_id, name, country, and signup_date, sorted by customer_id.",
+          hint: "`LEFT JOIN orders` and filter with `WHERE o.order_id IS NULL`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT c.customer_id, c.name, c.country, c.signup_date FROM customers c LEFT JOIN orders o ON c.customer_id = o.customer_id WHERE o.order_id IS NULL ORDER BY c.customer_id ASC",
+        },
+        {
+          id: 32,
+          title: "Cumulative Revenue",
+          level: "Advanced",
+          levelClass: "badge-purple",
+          question:
+            "Calculate daily revenue and running cumulative revenue over time sorted by order_date. Return 'order_date', 'daily_revenue', and 'running_total' (both rounded to 2 decimals).",
+          hint: "Use `SUM(daily_revenue) OVER (ORDER BY order_date ASC) AS running_total`.",
+          defaultQuery: "",
+          expectedQuery:
+            "WITH DailySales AS (SELECT o.order_date, ROUND(SUM(p.price * o.quantity), 2) AS daily_revenue FROM orders o JOIN products p ON o.product_id = p.product_id GROUP BY o.order_date) SELECT order_date, daily_revenue, ROUND(SUM(daily_revenue) OVER (ORDER BY order_date ASC), 2) AS running_total FROM DailySales ORDER BY order_date ASC",
+        },
+        {
+          id: 33,
+          title: "Max Price Purchase",
+          level: "Advanced",
+          levelClass: "badge-purple",
+          question:
+            "For each ordering customer, find the name ('max_product') and price ('max_price') of the most expensive single item they purchased. Return 'customer_name', 'max_product', and 'max_price', ordered by customer name.",
+          hint: "Use `ROW_NUMBER() OVER (PARTITION BY c.customer_id ORDER BY p.price DESC)` in a CTE.",
+          defaultQuery: "",
+          expectedQuery:
+            "WITH RankedPurchases AS (SELECT c.name AS customer_name, p.name AS max_product, p.price AS max_price, ROW_NUMBER() OVER (PARTITION BY c.customer_id ORDER BY p.price DESC) AS rnk FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN products p ON o.product_id = p.product_id) SELECT customer_name, max_product, max_price FROM RankedPurchases WHERE rnk = 1 ORDER BY customer_name ASC",
+        },
+        {
+          id: 34,
+          title: "Repeat Category Buyers",
+          level: "Advanced",
+          levelClass: "badge-purple",
+          question:
+            "Find customers who purchased items from the same category across more than 1 distinct order date. Return customer 'name', product 'category', and 'distinct_dates_count', ordered by customer name.",
+          hint: "Use `COUNT(DISTINCT o.order_date) AS distinct_dates_count` and `HAVING COUNT(DISTINCT o.order_date) > 1`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT c.name, p.category, COUNT(DISTINCT o.order_date) AS distinct_dates_count FROM customers c JOIN orders o ON c.customer_id = o.customer_id JOIN products p ON o.product_id = p.product_id GROUP BY c.customer_id, c.name, p.category HAVING COUNT(DISTINCT o.order_date) > 1 ORDER BY c.name ASC",
+        },
+        {
+          id: 35,
+          title: "Price Tier Breakdown",
+          level: "Advanced",
+          levelClass: "badge-purple",
+          question:
+            "Segment products into 'Budget' (< $50), 'Mid-Range' ($50 - $200), and 'Premium' (> $200) using `CASE`. Return 'price_tier', 'product_count', and 'avg_tier_price' (rounded to 2 decimals), grouped by tier.",
+          hint: "Group by `price_tier` created with a `CASE` expression.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT CASE WHEN price < 50 THEN 'Budget' WHEN price BETWEEN 50 AND 200 THEN 'Mid-Range' ELSE 'Premium' END AS price_tier, COUNT(*) AS product_count, ROUND(AVG(price), 2) AS avg_tier_price FROM products GROUP BY price_tier ORDER BY avg_tier_price ASC",
+        },
+        {
+          id: 36,
+          title: "Purchase Lifetime Span",
+          level: "Advanced",
+          levelClass: "badge-purple",
+          question:
+            "For customers with 2 or more orders, calculate the total days between their first order and latest order as 'days_between'. Return customer 'name', 'first_order', 'latest_order', and 'days_between' (cast as integer), ordered by 'days_between' descending.",
+          hint: "Use `CAST(JULIANDAY(MAX(o.order_date)) - JULIANDAY(MIN(o.order_date)) AS INTEGER) AS days_between`.",
+          defaultQuery: "",
+          expectedQuery:
+            "SELECT c.name, MIN(o.order_date) AS first_order, MAX(o.order_date) AS latest_order, CAST(JULIANDAY(MAX(o.order_date)) - JULIANDAY(MIN(o.order_date)) AS INTEGER) AS days_between FROM customers c JOIN orders o ON c.customer_id = o.customer_id GROUP BY c.customer_id, c.name HAVING COUNT(o.order_id) >= 2 ORDER BY days_between DESC",
+        },
+      ];
+
+      // Initialize SQLite database using sql.js WASM
+      async function initApp() {
+        try {
+          SQL = await initSqlJs({
+            locateFile: (file) =>
+              `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.8.0/${file}`,
+          });
+          setupDatabase();
+          document.getElementById("loadingOverlay").style.opacity = "0";
+          setTimeout(() => {
+            document.getElementById("loadingOverlay").style.display = "none";
+          }, 300);
+          renderChallengeNav();
+          loadChallenge(0);
+          if (window.innerWidth < 1024) {
+            switchMobileTab("left");
+          }
+        } catch (err) {
+          console.error("Failed to load sql.js:", err);
+          document.getElementById("loadingOverlay").innerHTML = `
+            <div style="color: #f43f5e; font-weight: 700; font-size: 1.2rem;">Failed to load SQLite Engine</div>
+            <div style="color: #cbd5e1; font-size: 0.85rem;">Check internet connection for sql.js CDN loading.</div>
+          `;
+        }
+      }
+
+      function setupDatabase() {
+        db = new SQL.Database();
+
+        // Create Schema
+        db.run(`
+          CREATE TABLE customers (
+            customer_id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL,
+            country TEXT NOT NULL,
+            signup_date TEXT NOT NULL
+          );
+
+          CREATE TABLE products (
+            product_id INTEGER PRIMARY KEY,
+            name TEXT NOT NULL,
+            category TEXT NOT NULL,
+            price REAL NOT NULL
+          );
+
+          CREATE TABLE orders (
+            order_id INTEGER PRIMARY KEY,
+            customer_id INTEGER NOT NULL,
+            product_id INTEGER NOT NULL,
+            quantity INTEGER NOT NULL,
+            order_date TEXT NOT NULL,
+            FOREIGN KEY (customer_id) REFERENCES customers(customer_id),
+            FOREIGN KEY (product_id) REFERENCES products(product_id)
+          );
+        `);
+
+        // Populate Customers (22 rows)
+        db.run(`
+          INSERT INTO customers VALUES
+          (1, 'Alice Smith', 'USA', '2023-01-15'),
+          (2, 'Bob Jones', 'Canada', '2023-02-20'),
+          (3, 'Charlie Brown', 'UK', '2023-03-10'),
+          (4, 'Diana Prince', 'USA', '2023-03-22'),
+          (5, 'Evan Wright', 'Germany', '2023-04-05'),
+          (6, 'Fiona Gallagher', 'USA', '2023-04-18'),
+          (7, 'George Clark', 'Australia', '2023-05-12'),
+          (8, 'Hannah Abbott', 'UK', '2023-05-30'),
+          (9, 'Ian Malcolm', 'USA', '2023-06-14'),
+          (10, 'Julia Roberts', 'Canada', '2023-07-01'),
+          (11, 'Kevin Bacon', 'USA', '2023-07-25'),
+          (12, 'Laura Croft', 'UK', '2023-08-08'),
+          (13, 'Michael Scott', 'USA', '2023-08-19'),
+          (14, 'Nina Williams', 'Japan', '2023-09-02'),
+          (15, 'Oscar Martinez', 'USA', '2023-09-15'),
+          (16, 'Paula Abdul', 'Brazil', '2023-10-04'),
+          (17, 'Quentin Tarantino', 'USA', '2023-10-21'),
+          (18, 'Rachel Green', 'USA', '2023-11-11'),
+          (19, 'Steve Rogers', 'USA', '2023-11-28'),
+          (20, 'Tina Fey', 'Canada', '2023-12-05'),
+          (21, 'Umar Khan', 'Germany', '2023-12-18'),
+          (22, 'Victor Stone', 'USA', '2024-01-10'),
+          (23, 'Wendy Adams', 'USA', '2024-01-15'),
+          (24, 'Xavier Dupont', 'France', '2024-01-20');
+        `);
+
+        // Populate Products (21 rows)
+        db.run(`
+          INSERT INTO products VALUES
+          (1, 'Wireless Noise-Canceling Headphones', 'Electronics', 249.99),
+          (2, 'Ergonomic Mechanical Keyboard', 'Electronics', 129.50),
+          (3, '4K Ultra HD Gaming Monitor', 'Electronics', 399.00),
+          (4, 'USB-C Multi-Port Hub', 'Accessories', 45.00),
+          (5, 'Smartphone Stand & Charger', 'Accessories', 29.99),
+          (6, 'Leather Executive Chair', 'Furniture', 289.00),
+          (7, 'Standing Electric Desk', 'Furniture', 499.00),
+          (8, 'Smart Fitness Watch', 'Electronics', 179.95),
+          (9, 'HD Webcam with Privacy Shutter', 'Electronics', 79.99),
+          (10, 'Bluetooth Portable Speaker', 'Electronics', 89.50),
+          (11, 'Stainless Steel Water Bottle', 'Home & Kitchen', 24.99),
+          (12, 'Espresso Coffee Machine', 'Home & Kitchen', 349.00),
+          (13, 'Air Purifier with HEPA Filter', 'Home & Kitchen', 159.00),
+          (14, 'Noise Isolating Earbuds', 'Electronics', 49.99),
+          (15, 'Wireless Vertical Ergonomic Mouse', 'Accessories', 39.99),
+          (16, 'LED Desk Lamp with Wireless Charger', 'Home & Kitchen', 54.50),
+          (17, 'Protective Laptop Sleeve 15-inch', 'Accessories', 19.99),
+          (18, 'Smart LED Light Strip 10m', 'Home & Kitchen', 34.99),
+          (19, 'External Portable SSD 1TB', 'Electronics', 119.00),
+          (20, 'Adjustable Monitor Arm Mount', 'Furniture', 69.99),
+          (21, 'Compact Mechanical Numpad', 'Accessories', 32.00);
+        `);
+
+        // Populate Orders (30 rows)
+        db.run(`
+          INSERT INTO orders VALUES
+          (1, 1, 3, 1, '2024-01-15'),
+          (2, 1, 5, 2, '2024-01-18'),
+          (3, 2, 1, 1, '2024-01-20'),
+          (4, 2, 4, 1, '2024-01-20'),
+          (5, 3, 2, 1, '2024-02-01'),
+          (6, 4, 7, 1, '2024-02-05'),
+          (7, 4, 6, 1, '2024-02-05'),
+          (8, 5, 12, 1, '2024-02-12'),
+          (9, 6, 8, 2, '2024-02-15'),
+          (10, 7, 10, 1, '2024-02-22'),
+          (11, 8, 11, 3, '2024-03-01'),
+          (12, 9, 19, 1, '2024-03-04'),
+          (13, 9, 15, 1, '2024-03-04'),
+          (14, 10, 13, 1, '2024-03-10'),
+          (15, 11, 3, 2, '2024-03-15'),
+          (16, 12, 1, 1, '2024-03-18'),
+          (17, 13, 12, 1, '2024-03-25'),
+          (18, 14, 8, 1, '2024-04-02'),
+          (19, 15, 2, 2, '2024-04-10'),
+          (20, 16, 18, 4, '2024-04-14'),
+          (21, 17, 7, 1, '2024-04-20'),
+          (22, 18, 9, 1, '2024-04-28'),
+          (23, 19, 14, 2, '2024-05-01'),
+          (24, 20, 16, 1, '2024-05-05'),
+          (25, 21, 5, 1, '2024-05-12'),
+          (26, 22, 19, 2, '2024-05-18'),
+          (27, 1, 17, 2, '2024-05-22'),
+          (28, 4, 1, 1, '2024-05-25'),
+          (29, 13, 4, 3, '2024-06-01'),
+          (30, 6, 20, 1, '2024-06-10');
+        `);
+      }
+
+      function resetDatabaseUI() {
+        setupDatabase();
+        showFeedback(
+          "success",
+          "Database Reset",
+          "Database has been restored to its initial clean state.",
+        );
+      }
+
+      function renderChallengeNav() {
+        const container = document.getElementById("challengeDots");
+        container.innerHTML = "";
+        challenges.forEach((ch, index) => {
+          const dot = document.createElement("div");
+          dot.className = `challenge-dot ${index === currentChallengeIndex ? "active" : ""} ${completedChallenges.has(ch.id) ? "solved" : ""}`;
+          dot.innerText = ch.id;
+          dot.onclick = () => loadChallenge(index);
+          container.appendChild(dot);
+        });
+
+        const solvedCount = completedChallenges.size;
+        document.getElementById("solvedCount").innerText = solvedCount;
+        document.getElementById("progressBarFill").style.width =
+          `${(solvedCount / challenges.length) * 100}%`;
+      }
+
+      function loadChallenge(index) {
+        if (index < 0 || index >= challenges.length) return;
+        currentChallengeIndex = index;
+        const ch = challenges[index];
+
+        document.getElementById("challengeTitle").innerText = ch.title;
+        document.getElementById("challengeQuestion").innerText = ch.question;
+        document.getElementById("challengeProgressText").innerText =
+          `Challenge ${index + 1} of ${challenges.length}`;
+
+        const badge = document.getElementById("challengeLevelBadge");
+        badge.innerText = ch.level;
+        badge.className = `badge ${ch.levelClass}`;
+
+        document.getElementById("hintContent").innerHTML = ch.hint;
+        document.getElementById("hintContent").classList.remove("open");
+        document.getElementById("hintArrow").innerText = "▼";
+
+        document.getElementById("sqlEditor").value = "";
+        updateLineNumbers();
+
+        // Update nav buttons
+        document.getElementById("btnPrev").disabled = index === 0;
+        document.getElementById("btnNext").disabled =
+          index === challenges.length - 1;
+
+        // Hide feedback banner when switching challenges
+        document.getElementById("feedbackBanner").style.display = "none";
+
+        renderChallengeNav();
+        clearResultDisplay();
+      }
+
+      function navigateChallenge(dir) {
+        loadChallenge(currentChallengeIndex + dir);
+      }
+
+      function toggleHint() {
+        const content = document.getElementById("hintContent");
+        const arrow = document.getElementById("hintArrow");
+        const isOpen = content.classList.contains("open");
+        if (isOpen) {
+          content.classList.remove("open");
+          arrow.innerText = "▼";
+        } else {
+          content.classList.add("open");
+          arrow.innerText = "▲";
+        }
+      }
+
+      function toggleTableColumns(id) {
+        const elem = document.getElementById(id);
+        elem.classList.toggle("open");
+      }
+
+      let activeMobileTab = "left";
+
+      function switchMobileTab(tab) {
+        activeMobileTab = tab;
+        const leftPanel = document.querySelector(".left-panel");
+        const rightPanel = document.querySelector(".right-panel");
+        const tabLeft = document.getElementById("mobileTabLeft");
+        const tabRight = document.getElementById("mobileTabRight");
+
+        if (!leftPanel || !rightPanel) return;
+
+        if (tab === "left") {
+          leftPanel.classList.remove("mobile-hidden");
+          rightPanel.classList.add("mobile-hidden");
+          if (tabLeft) tabLeft.classList.add("active");
+          if (tabRight) tabRight.classList.remove("active");
+        } else {
+          leftPanel.classList.add("mobile-hidden");
+          rightPanel.classList.remove("mobile-hidden");
+          if (tabLeft) tabLeft.classList.remove("active");
+          if (tabRight) tabRight.classList.add("active");
+          setTimeout(() => {
+            const sqlEditor = document.getElementById("sqlEditor");
+            if (sqlEditor) sqlEditor.focus();
+          }, 100);
+        }
+      }
+
+      function previewTableData(tableName) {
+        try {
+          const res = db.exec(`SELECT * FROM ${tableName} LIMIT 10`);
+          if (res.length > 0) {
+            lastPreviewResult = res[0];
+            switchResultTab("preview");
+            if (window.innerWidth < 1024) {
+              switchMobileTab("right");
+            }
+          }
+        } catch (err) {
+          showFeedback("error", "Preview Error", err.message);
+        }
+      }
+
+      // SQL Editor line numbers
+      const textarea = document.getElementById("sqlEditor");
+      const lineNumbers = document.getElementById("lineNumbers");
+
+      function updateLineNumbers() {
+        const lines = textarea.value.split("\n").length;
+        let lineNumsHtml = "";
+        for (let i = 1; i <= Math.max(lines, 4); i++) {
+          lineNumsHtml += `${i}<br>`;
+        }
+        lineNumbers.innerHTML = lineNumsHtml;
+      }
+
+      textarea.addEventListener("input", updateLineNumbers);
+
+      textarea.addEventListener("keydown", function (e) {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = this.selectionStart;
+          const end = this.selectionEnd;
+          this.value =
+            this.value.substring(0, start) + "  " + this.value.substring(end);
+          this.selectionStart = this.selectionEnd = start + 2;
+          updateLineNumbers();
+        } else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          runUserQuery();
+        }
+      });
+
+      function formatSQL() {
+        let val = textarea.value;
+        const keywords = [
+          "SELECT",
+          "FROM",
+          "WHERE",
+          "JOIN",
+          "ON",
+          "GROUP BY",
+          "ORDER BY",
+          "HAVING",
+          "ASC",
+          "DESC",
+          "AND",
+          "OR",
+          "AS",
+          "ROUND",
+          "SUM",
+          "AVG",
+          "COUNT",
+          "DISTINCT",
+          "INSERT",
+          "INTO",
+          "VALUES",
+          "LIMIT",
+        ];
+
+        keywords.forEach((kw) => {
+          const regex = new RegExp(`\\b${kw}\\b`, "gi");
+          val = val.replace(regex, kw);
+        });
+
+        textarea.value = val;
+        updateLineNumbers();
+      }
+
+      function clearEditor() {
+        textarea.value = "";
+        updateLineNumbers();
+      }
+
+      function loadSolutionQuery() {
+        const ch = challenges[currentChallengeIndex];
+        textarea.value = ch.expectedQuery;
+        updateLineNumbers();
+        if (window.innerWidth < 1024) {
+          switchMobileTab("right");
+        }
+      }
+
+      // Execute & Validate User Query
+      function runUserQuery() {
+        const userQuery = textarea.value.trim();
+        if (!userQuery) {
+          showFeedback(
+            "error",
+            "Empty Query",
+            "Please write a valid SQL statement before running.",
+          );
+          return;
+        }
+
+        const ch = challenges[currentChallengeIndex];
+        const startTime = performance.now();
+
+        try {
+          // Execute user query
+          const userRes = db.exec(userQuery);
+          const execTimeMs = (performance.now() - startTime).toFixed(1);
+
+          if (userRes.length === 0) {
+            lastUserResult = { columns: [], values: [] };
+          } else {
+            lastUserResult = userRes[0];
+          }
+
+          // Execute expected query
+          const expRes = db.exec(ch.expectedQuery)[0] || {
+            columns: [],
+            values: [],
+          };
+          lastExpectedResult = expRes;
+
+          // Compare results
+          const validation = compareResults(lastUserResult, expRes);
+
+          if (validation.success) {
+            completedChallenges.add(ch.id);
+            try {
+              localStorage.setItem(
+                "sql_app_completed",
+                JSON.stringify(Array.from(completedChallenges)),
+              );
+            } catch (e) {}
+            renderChallengeNav();
+
+            showFeedback(
+              "success",
+              "✅ Correct Answer!",
+              `Great job! Your query executed in ${execTimeMs}ms and returned the expected results.`,
+            );
+          } else {
+            showFeedback("error", "❌ Incorrect Result", validation.reason);
+          }
+
+          switchResultTab("user");
+          document.getElementById("resultExecTime").innerText =
+            `Execution time: ${execTimeMs}ms`;
+        } catch (err) {
+          showFeedback("error", "SQLite Syntax Error", err.message);
+          lastUserResult = null;
+          clearResultDisplay();
+        }
+      }
+
+      function compareResults(user, expected) {
+        if (!user || !user.columns || user.columns.length === 0) {
+          if (!expected || expected.values.length === 0) {
+            return { success: true };
+          }
+          return {
+            success: false,
+            reason:
+              "Your query returned 0 rows or columns, but results were expected.",
+          };
+        }
+
+        // 1. Column count
+        if (user.columns.length !== expected.columns.length) {
+          return {
+            success: false,
+            reason: `Column count mismatch. Expected ${expected.columns.length} column(s) [${expected.columns.join(", ")}], but got ${user.columns.length} column(s) [${user.columns.join(", ")}].`,
+          };
+        }
+
+        // 2. Row count
+        if (user.values.length !== expected.values.length) {
+          return {
+            success: false,
+            reason: `Row count mismatch. Expected ${expected.values.length} row(s), but your query returned ${user.values.length} row(s).`,
+          };
+        }
+
+        // 3. Values match
+        for (let r = 0; r < expected.values.length; r++) {
+          for (let c = 0; c < expected.columns.length; c++) {
+            const uVal = user.values[r][c];
+            const eVal = expected.values[r][c];
+
+            // Number tolerance comparison
+            if (typeof uVal === "number" && typeof eVal === "number") {
+              if (Math.abs(uVal - eVal) > 0.01) {
+                return {
+                  success: false,
+                  reason: `Mismatch at row ${r + 1}, column '${user.columns[c]}'. Expected value '${eVal}', but got '${uVal}'.`,
+                };
+              }
+            } else if (
+              String(uVal).trim().toLowerCase() !==
+              String(eVal).trim().toLowerCase()
+            ) {
+              return {
+                success: false,
+                reason: `Mismatch at row ${r + 1}, column '${user.columns[c]}'. Expected '${eVal}', but got '${uVal}'.`,
+              };
+            }
+          }
+        }
+
+        return { success: true };
+      }
+
+      function showFeedback(type, title, body) {
+        const banner = document.getElementById("feedbackBanner");
+        banner.className = `feedback-banner ${type}`;
+        document.getElementById("feedbackIcon").innerText =
+          type === "success" ? "✅" : "❌";
+        document.getElementById("feedbackTitle").innerText = title;
+        document.getElementById("feedbackBody").innerText = body;
+        banner.style.display = "flex";
+      }
+
+      function switchResultTab(tab) {
+        activeResultTab = tab;
+        document
+          .getElementById("tabBtnUser")
+          .classList.toggle("active", tab === "user");
+        document
+          .getElementById("tabBtnExpected")
+          .classList.toggle("active", tab === "expected");
+        document
+          .getElementById("tabBtnPreview")
+          .classList.toggle("active", tab === "preview");
+
+        let dataToRender = null;
+        if (tab === "user") dataToRender = lastUserResult;
+        else if (tab === "expected") dataToRender = lastExpectedResult;
+        else if (tab === "preview") dataToRender = lastPreviewResult;
+
+        renderTable(dataToRender);
+      }
+
+      function clearResultDisplay() {
+        lastUserResult = null;
+        lastExpectedResult = null;
+        lastPreviewResult = null;
+        document.getElementById("emptyState").style.display = "flex";
+        document.getElementById("tableWrapper").style.display = "none";
+        document.getElementById("resultRowCount").innerText = "0 rows";
+        document.getElementById("resultExecTime").innerText = "";
+      }
+
+      function renderTable(resData) {
+        const emptyState = document.getElementById("emptyState");
+        const tableWrapper = document.getElementById("tableWrapper");
+        const thead = document.getElementById("resultsTableHead");
+        const tbody = document.getElementById("resultsTableBody");
+
+        if (!resData || !resData.columns || resData.columns.length === 0) {
+          emptyState.style.display = "flex";
+          tableWrapper.style.display = "none";
+          document.getElementById("resultRowCount").innerText = "0 rows";
+          return;
+        }
+
+        emptyState.style.display = "none";
+        tableWrapper.style.display = "block";
+
+        // Header
+        thead.innerHTML = `<tr>${resData.columns.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr>`;
+
+        // Body
+        tbody.innerHTML = resData.values
+          .map((row) => {
+            return `<tr>${row.map((val) => `<td>${escapeHtml(val !== null ? val : "NULL")}</td>`).join("")}</tr>`;
+          })
+          .join("");
+
+        document.getElementById("resultRowCount").innerText =
+          `${resData.values.length} row(s)`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      // Initialize app on page load
+      window.addEventListener("DOMContentLoaded", initApp);
+    </script>
+  </body>
+</html>
