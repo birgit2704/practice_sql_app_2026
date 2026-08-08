@@ -10,5 +10,5 @@ I hope you have fun with it!
 _Notes:_
 
 - The app was built with **Google AI Studio**
-- the original idea comes from **Karina Samsonova**
-- the SQL 'flavor' used in this app is **SQLite**, other SQL dialects might differ.
+- the original idea comes from **Karina Samsonova** [LinkedIn](https://www.linkedin.com/in/karina-samsonova/)
+- the SQL 'flavor' used in this app is **SQLite**, other SQL dialects (MySQL, POSGRESQL) differ in some parts.
