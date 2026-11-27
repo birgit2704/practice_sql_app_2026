@@ -20,7 +20,8 @@ Practicing SQL often requires setting up a local database or navigating cluttere
 - **36 Curated Challenges:** Divided into three progressive tiers: Beginner, Intermediate, and Advanced.
 - **Hints:** Hints designed to guide learners toward the solution without immediately spoiling the final query.
 - **Database & Schema Previews:** Instant visual previews of available tables and columns for seamless navigation.
-- **In-Browser Execution:** Query directly against a local **SQLite** database with immediate result feedback.
+- **In-Browser Execution:** Query directly against a local
+- **SQLite** database with immediate result feedback.
 
 ---
 
